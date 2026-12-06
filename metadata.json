@@ -1,0 +1,6 @@
+{
+  "name": "Neural Web BCS",
+  "description": "Cognitive-science BCS, Bank, and Govt recruitment study companion & AI Neural Web Note Generator with English titles, Bengali content, slim sticky scroll-spy reader, spaced revision, Error Log, and cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

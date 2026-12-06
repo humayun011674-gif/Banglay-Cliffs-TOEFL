@@ -1,0 +1,285 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Shared Security Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isBoundedStringList(arr, maxSize) {
+      return arr is list && arr.size() <= maxSize && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isBoundedMapList(arr, maxSize) {
+      return arr is list && arr.size() <= maxSize && (arr.size() == 0 || arr[0] is map);
+    }
+
+    // --- Validation Helpers ---
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.examTarget is string && data.examTarget.size() >= 1 && data.examTarget.size() <= 120 &&
+             data.daysLeft is int && data.daysLeft >= 1 && data.daysLeft <= 730 &&
+             data.levelAndSubject is string && data.levelAndSubject.size() <= 200 &&
+             data.campus is string && data.campus.size() <= 240 &&
+             data.homeDistrict is string && data.homeDistrict.size() <= 160 &&
+             data.strengths is string && data.strengths.size() <= 400 &&
+             data.hobbies is string && data.hobbies.size() <= 240 &&
+             data.avoidAnchors is string && data.avoidAnchors.size() <= 240 &&
+             data.starterSeeded is bool;
+    }
+
+    function isValidStudyNote(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 40 &&
+             data.topicTitle is string && data.topicTitle.size() >= 1 && data.topicTitle.size() <= 200 &&
+             data.mode is string && data.mode in ['TOPIC_FROM_SCRATCH', 'FULL_CHAPTER', 'QUICK_REVISION', 'MNEMONIC_LAB', 'EXAM_RADAR'] &&
+             data.importanceStars is int && data.importanceStars >= 1 && data.importanceStars <= 5 &&
+             data.sharePercent is string && data.sharePercent.size() <= 30 &&
+             data.expectedMarks is string && data.expectedMarks.size() <= 80 &&
+             isBoundedStringList(data.examsSeen, 12) &&
+             data.buildsOn is string && data.buildsOn.size() <= 240 &&
+             data.connectsTo is string && data.connectsTo.size() <= 360 &&
+             data.studyTimeMinutes is int && data.studyTimeMinutes >= 5 && data.studyTimeMinutes <= 240 &&
+             data.dataAsOf is string && data.dataAsOf.size() >= 1 && data.dataAsOf.size() <= 40 &&
+             data.hookQuestion is string && data.hookQuestion.size() <= 600 &&
+             data.storyTitle is string && data.storyTitle.size() <= 160 &&
+             data.storyBody is string && data.storyBody.size() <= 4000 &&
+             data.storyReconstructionNote is string && data.storyReconstructionNote.size() <= 240 &&
+             isBoundedMapList(data.preTestItems, 6) &&
+             isBoundedMapList(data.storyTerms, 12) &&
+             isBoundedMapList(data.mapNodes, 12) &&
+             isBoundedMapList(data.keyTerms, 20) &&
+             isBoundedMapList(data.factCards, 20) &&
+             isBoundedMapList(data.causeEffectChains, 10) &&
+             isBoundedMapList(data.neuralWebHubs, 12) &&
+             isBoundedMapList(data.bridgeList, 15) &&
+             isBoundedMapList(data.mnemonics, 12) &&
+             isBoundedMapList(data.confusionBreakers, 10) &&
+             isBoundedMapList(data.examRadarItems, 25) &&
+             data.cadreInsight is string && data.cadreInsight.size() <= 2500 &&
+             isBoundedMapList(data.retrievalWhyQuestions, 10) &&
+             isBoundedMapList(data.retrievalCuedItems, 12) &&
+             isBoundedMapList(data.retrievalMcqs, 15) &&
+             isBoundedMapList(data.retrievalReverseQuestions, 8) &&
+             isBoundedStringList(data.quickRevisionLines, 20) &&
+             isBoundedStringList(data.topTraps, 8) &&
+             isBoundedStringList(data.sources, 20) &&
+             data.reviewCount is int && data.reviewCount >= 0 && data.reviewCount <= 50 &&
+             data.nextReviewEpochMs is int && data.nextReviewEpochMs >= 0;
+    }
+
+    function isValidErrorLog(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.noteId is string && data.noteId.size() >= 1 && data.noteId.size() <= 128 &&
+             data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 40 &&
+             data.topicTitle is string && data.topicTitle.size() >= 1 && data.topicTitle.size() <= 200 &&
+             data.question is string && data.question.size() >= 1 && data.question.size() <= 1000 &&
+             data.correctAnswer is string && data.correctAnswer.size() >= 1 && data.correctAnswer.size() <= 400 &&
+             data.explanation is string && data.explanation.size() <= 1000 &&
+             data.reasonCode is string && data.reasonCode in ['N', 'C', 'F', 'R'] &&
+             data.consecutiveCorrect is int && data.consecutiveCorrect >= 0 && data.consecutiveCorrect <= 10;
+    }
+
+    function isValidMnemonicEntry(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.noteId is string && data.noteId.size() >= 1 && data.noteId.size() <= 128 &&
+             data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 40 &&
+             data.topicTitle is string && data.topicTitle.size() >= 1 && data.topicTitle.size() <= 200 &&
+             data.device is string && data.device.size() >= 1 && data.device.size() <= 200 &&
+             data.encodes is string && data.encodes.size() >= 1 && data.encodes.size() <= 500 &&
+             data.score is int && data.score >= 0 && data.score <= 12;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. User Anchor Profile
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().keys().hasAll([
+                         'userId', 'examTarget', 'daysLeft', 'levelAndSubject',
+                         'campus', 'homeDistrict', 'strengths', 'hobbies',
+                         'avoidAnchors', 'starterSeeded', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'examTarget', 'daysLeft', 'levelAndSubject',
+                         'campus', 'homeDistrict', 'strengths', 'hobbies',
+                         'avoidAnchors', 'starterSeeded', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'examTarget', 'daysLeft', 'levelAndSubject', 'campus',
+                           'homeDistrict', 'strengths', 'hobbies', 'avoidAnchors',
+                           'starterSeeded', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // 2. Study Notes Subcollection
+      match /notes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(noteId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(noteId) &&
+                         isValidStudyNote(incoming()) &&
+                         incoming().keys().hasAll([
+                           'userId', 'subjectId', 'topicTitle', 'mode', 'importanceStars',
+                           'sharePercent', 'expectedMarks', 'examsSeen', 'buildsOn', 'connectsTo',
+                           'studyTimeMinutes', 'dataAsOf', 'hookQuestion', 'storyTitle', 'storyBody',
+                           'storyReconstructionNote', 'preTestItems', 'storyTerms', 'mapNodes',
+                           'keyTerms', 'factCards', 'causeEffectChains', 'neuralWebHubs',
+                           'bridgeList', 'mnemonics', 'confusionBreakers', 'examRadarItems',
+                           'cadreInsight', 'retrievalWhyQuestions', 'retrievalCuedItems',
+                           'retrievalMcqs', 'retrievalReverseQuestions', 'quickRevisionLines',
+                           'topTraps', 'sources', 'reviewCount', 'nextReviewEpochMs',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'subjectId', 'topicTitle', 'mode', 'importanceStars',
+                           'sharePercent', 'expectedMarks', 'examsSeen', 'buildsOn', 'connectsTo',
+                           'studyTimeMinutes', 'dataAsOf', 'hookQuestion', 'storyTitle', 'storyBody',
+                           'storyReconstructionNote', 'preTestItems', 'storyTerms', 'mapNodes',
+                           'keyTerms', 'factCards', 'causeEffectChains', 'neuralWebHubs',
+                           'bridgeList', 'mnemonics', 'confusionBreakers', 'examRadarItems',
+                           'cadreInsight', 'retrievalWhyQuestions', 'retrievalCuedItems',
+                           'retrievalMcqs', 'retrievalReverseQuestions', 'quickRevisionLines',
+                           'topTraps', 'sources', 'reviewCount', 'nextReviewEpochMs',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(noteId) &&
+                         isValidStudyNote(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         (
+                           // Action: Complete spaced revision check-in
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'reviewCount', 'nextReviewEpochMs', 'updatedAt'
+                           ]) ||
+                           // Action: Update note title or importance metadata
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'topicTitle', 'importanceStars', 'reviewCount', 'nextReviewEpochMs', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(noteId);
+      }
+
+      // 3. Error Log Subcollection
+      match /errorLogs/{errorId} {
+        allow get: if isOwner(userId) && isValidId(errorId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(errorId) &&
+                         isValidErrorLog(incoming()) &&
+                         incoming().keys().hasAll([
+                           'userId', 'noteId', 'subjectId', 'topicTitle', 'question',
+                           'correctAnswer', 'explanation', 'reasonCode', 'consecutiveCorrect',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'noteId', 'subjectId', 'topicTitle', 'question',
+                           'correctAnswer', 'explanation', 'reasonCode', 'consecutiveCorrect',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(errorId) &&
+                         isValidErrorLog(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'reasonCode', 'consecutiveCorrect', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(errorId);
+      }
+
+      // 4. Mnemonic Register Subcollection
+      match /mnemonics/{mnemonicId} {
+        allow get: if isOwner(userId) && isValidId(mnemonicId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(mnemonicId) &&
+                         isValidMnemonicEntry(incoming()) &&
+                         incoming().keys().hasAll([
+                           'userId', 'noteId', 'subjectId', 'topicTitle', 'device',
+                           'encodes', 'score', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'noteId', 'subjectId', 'topicTitle', 'device',
+                           'encodes', 'score', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(mnemonicId) &&
+                         isValidMnemonicEntry(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'device', 'encodes', 'score', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(mnemonicId);
+      }
+    }
+  }
+}

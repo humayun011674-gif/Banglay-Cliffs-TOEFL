@@ -1,0 +1,208 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Learner Anchor Profile, BCS exam target, and days-left configuration scoped per authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "examTarget": { "type": "string", "description": "Target exam name (e.g., 51st BCS Preliminary)" },
+        "daysLeft": { "type": "integer", "description": "Days remaining until target exam (1..730)" },
+        "levelAndSubject": { "type": "string", "description": "Academic level and major" },
+        "campus": { "type": "string", "description": "Familiar campus landmarks" },
+        "homeDistrict": { "type": "string", "description": "Home district landmarks, rivers, food" },
+        "strengths": { "type": "string", "description": "Academic strengths for cross-subject anchors" },
+        "hobbies": { "type": "string", "description": "Hobbies and sports anchors" },
+        "avoidAnchors": { "type": "string", "description": "Topics to avoid as anchors" },
+        "starterSeeded": { "type": "boolean", "description": "Whether starter flagship chapters have been seeded" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId",
+        "examTarget",
+        "daysLeft",
+        "levelAndSubject",
+        "campus",
+        "homeDistrict",
+        "strengths",
+        "hobbies",
+        "avoidAnchors",
+        "starterSeeded",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudyNote": {
+      "title": "StudyNote",
+      "description": "Structured Neural Web v2.2 BCS study note with native maps/lists for all teaching, visual, exam, and retrieval blocks.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "subjectId": { "type": "string", "description": "BCS subject blueprint identifier" },
+        "topicTitle": { "type": "string", "description": "Chapter or topic title" },
+        "mode": {
+          "type": "string",
+          "enum": ["TOPIC_FROM_SCRATCH", "FULL_CHAPTER", "QUICK_REVISION", "MNEMONIC_LAB", "EXAM_RADAR"],
+          "description": "Neural Web generation run mode"
+        },
+        "importanceStars": { "type": "integer", "description": "Exam importance rating 1..5" },
+        "sharePercent": { "type": "string", "description": "Subject question share percentage" },
+        "expectedMarks": { "type": "string", "description": "Expected marks in 50th BCS distribution" },
+        "examsSeen": { "type": "array", "description": "Exam families where topic appears" },
+        "buildsOn": { "type": "string", "description": "Prerequisite chapters" },
+        "connectsTo": { "type": "string", "description": "Connected chapters and cross-subjects" },
+        "studyTimeMinutes": { "type": "integer", "description": "Estimated study time in minutes" },
+        "dataAsOf": { "type": "string", "description": "Freshness date string" },
+        "hookQuestion": { "type": "string", "description": "Curiosity hook question" },
+        "storyTitle": { "type": "string", "description": "Opening story title" },
+        "storyBody": { "type": "string", "description": "Opening Bengali scene narrative" },
+        "storyReconstructionNote": { "type": "string", "description": "Historical reconstruction disclosure note" },
+        "preTestItems": { "type": "array", "description": "2-3 pre-test questions with answers" },
+        "storyTerms": { "type": "array", "description": "Story term flip cards" },
+        "mapNodes": { "type": "array", "description": "Big Picture Arrow Map nodes and arrow labels" },
+        "keyTerms": { "type": "array", "description": "Key terms with Name Decoders" },
+        "factCards": { "type": "array", "description": "Core concept Fact Cards with Why and Neural Web routes" },
+        "causeEffectChains": { "type": "array", "description": "Cause to Effect chains with link mechanisms" },
+        "neuralWebHubs": { "type": "array", "description": "Chapter Neural Web hubs" },
+        "bridgeList": { "type": "array", "description": "Cross-chapter and cross-subject bridges" },
+        "mnemonics": { "type": "array", "description": "Scored natural-meaning mnemonics" },
+        "confusionBreakers": { "type": "array", "description": "Side-by-side comparison tables" },
+        "examRadarItems": { "type": "array", "description": "Tagged MCQs with 4-point analysis" },
+        "cadreInsight": { "type": "string", "description": "Administrative and policy relevance" },
+        "retrievalWhyQuestions": { "type": "array", "description": "Elaborative Why retrieval prompts" },
+        "retrievalCuedItems": { "type": "array", "description": "Fill-in cued recall prompts" },
+        "retrievalMcqs": { "type": "array", "description": "Interactive retrieval practice MCQs" },
+        "retrievalReverseQuestions": { "type": "array", "description": "Reverse two-way route questions" },
+        "quickRevisionLines": { "type": "array", "description": "One-screen must-know lines" },
+        "topTraps": { "type": "array", "description": "Top exam trap alerts" },
+        "sources": { "type": "array", "description": "Verified reference sources" },
+        "reviewCount": { "type": "integer", "description": "Completed spaced revision count" },
+        "nextReviewEpochMs": { "type": "integer", "description": "Epoch millis for next spaced review" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId",
+        "subjectId",
+        "topicTitle",
+        "mode",
+        "importanceStars",
+        "sharePercent",
+        "expectedMarks",
+        "examsSeen",
+        "buildsOn",
+        "connectsTo",
+        "studyTimeMinutes",
+        "dataAsOf",
+        "hookQuestion",
+        "storyTitle",
+        "storyBody",
+        "storyReconstructionNote",
+        "preTestItems",
+        "storyTerms",
+        "mapNodes",
+        "keyTerms",
+        "factCards",
+        "causeEffectChains",
+        "neuralWebHubs",
+        "bridgeList",
+        "mnemonics",
+        "confusionBreakers",
+        "examRadarItems",
+        "cadreInsight",
+        "retrievalWhyQuestions",
+        "retrievalCuedItems",
+        "retrievalMcqs",
+        "retrievalReverseQuestions",
+        "quickRevisionLines",
+        "topTraps",
+        "sources",
+        "reviewCount",
+        "nextReviewEpochMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ErrorLogEntry": {
+      "title": "ErrorLogEntry",
+      "description": "Missed Retrieval Check or Exam Radar item tracked for successive relearning with N/C/F/R reason codes.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "noteId": { "type": "string", "description": "Parent StudyNote document ID" },
+        "subjectId": { "type": "string", "description": "BCS subject blueprint identifier" },
+        "topicTitle": { "type": "string", "description": "Note chapter title" },
+        "question": { "type": "string", "description": "Question prompt that was missed" },
+        "correctAnswer": { "type": "string", "description": "Correct answer text" },
+        "explanation": { "type": "string", "description": "Anchor or mechanism explanation" },
+        "reasonCode": {
+          "type": "string",
+          "enum": ["N", "C", "F", "R"],
+          "description": "Error reason code: N=Never knew, C=Confused, F=Forgot device, R=Misread"
+        },
+        "consecutiveCorrect": { "type": "integer", "description": "Successive relearning streak (0..10; 3 = mastered)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId",
+        "noteId",
+        "subjectId",
+        "topicTitle",
+        "question",
+        "correctAnswer",
+        "explanation",
+        "reasonCode",
+        "consecutiveCorrect",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MnemonicRegisterEntry": {
+      "title": "MnemonicRegisterEntry",
+      "description": "Global chapter mnemonic register entry used to prevent collisions across the BCS syllabus.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "noteId": { "type": "string", "description": "Source StudyNote document ID" },
+        "subjectId": { "type": "string", "description": "BCS subject blueprint identifier" },
+        "topicTitle": { "type": "string", "description": "Chapter title" },
+        "device": { "type": "string", "description": "Mnemonic word or sentence" },
+        "encodes": { "type": "string", "description": "List or concept encoded by the device" },
+        "score": { "type": "integer", "description": "Bellezza quality score 0..12" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId",
+        "noteId",
+        "subjectId",
+        "topicTitle",
+        "device",
+        "encodes",
+        "score",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user's Learner Anchor Profile and exam schedule settings."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/StudyNote" },
+      "description": "User-owned Neural Web BCS study notes with native maps/lists."
+    },
+    "/users/{userId}/errorLogs/{errorId}": {
+      "schema": { "$ref": "#/entities/ErrorLogEntry" },
+      "description": "User-owned Error Log entries for successive relearning."
+    },
+    "/users/{userId}/mnemonics/{mnemonicId}": {
+      "schema": { "$ref": "#/entities/MnemonicRegisterEntry" },
+      "description": "User-owned Mnemonic Register for cross-chapter collision prevention."
+    }
+  }
+}
